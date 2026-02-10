@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il villaggio neolitico</title>
+  <style>
+    :root{
+      --bg:#f3f9ff;              /* azzurro chiarissimo */
+      --panel:#ffffff;           /* bianco */
+      --panel2:#f7fbff;          /* azzurro quasi bianco */
+      --text:#121416;            /* molto scuro */
+      --muted:#3a3f45;
+      --border:rgba(10,20,30,.12);
+      --shadow:0 10px 30px rgba(15,30,60,.10);
+      --gold:#d6a300;            /* giallo/oro */
+      --gold2:#f1c232;
+      --headerH:78px;
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: var(--bg);
+      overflow-x:hidden;
+    }
+
+    /* Optional background image with overlay for readability */
+    body.has-bg{
+      background:
+        linear-gradient(rgba(243,249,255,.92), rgba(243,249,255,.92)),
+        url('assets/sfondo.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* HEADER FIXED */
+    header{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:var(--headerH);
+      z-index:9999;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+
+    .header-inner{
+      height:100%;
+      max-width:1200px;
+      margin:0 auto;
+      padding: 10px 14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .icon-btn{
+      border:1px solid var(--border);
+      background: var(--panel);
+      border-radius: 12px;
+      width:46px;
+      height:46px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      box-shadow: 0 6px 14px rgba(15,30,60,.08);
+      transition: transform .08s ease, box-shadow .08s ease;
+      user-select:none;
+    }
+    .icon-btn:active{ transform: translateY(1px); box-shadow: 0 4px 10px rgba(15,30,60,.08); }
+
+    .icon-btn img{ width:22px; height:22px; display:block; }
+
+    .title-wrap{
+      flex:1;
+      min-width:0;
+      text-align:center;
+      padding: 0 6px;
+    }
+    .title{
+      margin:0;
+      font-size: 18px;
+      line-height: 1.1;
+      letter-spacing:.2px;
+      color: var(--gold);
+      font-weight: 800;
+      text-shadow: 0 1px 0 rgba(255,255,255,.6);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .decor{
+      width: 160px;
+      height: 4px;
+      margin: 8px auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      opacity: .95;
+    }
+
+    .header-right{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .hamburger{
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    /* BODY LAYOUT */
+    main{
+      padding-top: calc(var(--headerH) + 18px);
+      padding-bottom: 18px;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding: 0 14px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .panel{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      min-height: 420px;
+    }
+
+    .panel-header{
+      padding: 12px 14px;
+      background: var(--panel2);
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .panel-header .label{
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .25px;
+      text-transform: uppercase;
+    }
+
+    .lang-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--border);
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .panel-body{
+      padding: 12px;
+      height: calc(100% - 46px);
+    }
+
+    /* Riquadro 3: dynamic content */
+    #contentArea{
+      width:100%;
+      height:100%;
+    }
+
+    .media-fit{
+      width:100%;
+      height:auto;
+      display:block;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(15,30,60,.10);
+      background:#fff;
+    }
+
+    .centered{
+      display:grid;
+      place-items:center;
+      height:100%;
+    }
+
+    /* Responsive 16:9 wrapper */
+    .ratio16x9{
+      position:relative;
+      width:100%;
+      padding-top: 56.25%;
+      border-radius: 14px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(15,30,60,.10);
+      background:#fff;
+    }
+    .ratio16x9 iframe{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      border:0;
+    }
+
+    /* Gallery */
+    .gallery{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .gallery-main{
+      width:100%;
+    }
+
+    .thumbs{
+      display:flex;
+      gap:10px;
+      overflow:auto;
+      padding-bottom: 6px;
+    }
+    .thumb{
+      flex: 0 0 auto;
+      width: 92px;
+      height: 64px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #fff;
+      cursor:pointer;
+      box-shadow: 0 6px 16px rgba(15,30,60,.10);
+      overflow:hidden;
+      transition: transform .08s ease, border-color .08s ease;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+    .thumb:active{ transform: translateY(1px); }
+    .thumb.selected{ border-color: var(--gold); }
+
+    /* Riquadro 4: text */
+    #textArea{
+      height:100%;
+      overflow:auto;
+      padding: 12px 14px;
+      background: var(--panel);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+
+    .error{
+      color:#7b1c1c;
+      background:#fff2f2;
+      border:1px solid rgba(123,28,28,.25);
+      padding:10px 12px;
+      border-radius: 12px;
+      font-weight:700;
+    }
+
+    /* DRAWER MENU */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(10,20,35,.45);
+      z-index: 9998;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .16s ease;
+    }
+    .overlay.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    .drawer{
+      position:fixed;
+      top:0;
+      right:0;
+      height:100vh;
+      width: min(360px, 92vw);
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      border-left:1px solid var(--border);
+      transform: translateX(110%);
+      transition: transform .18s ease;
+      display:flex;
+      flex-direction:column;
+    }
+    .drawer.open{ transform: translateX(0); }
+
+    .drawer-header{
+      height: var(--headerH);
+      padding: 10px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .drawer-title{
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+
+    .close-btn{
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius: 12px;
+      width:44px;
+      height:44px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      box-shadow: 0 6px 14px rgba(15,30,60,.08);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .drawer-body{
+      padding: 12px;
+      overflow:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .menu-item{
+      width:100%;
+      border:1px solid var(--border);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 12px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      cursor:pointer;
+      box-shadow: 0 6px 16px rgba(15,30,60,.08);
+      font-weight: 800;
+      color: var(--text);
+      text-align:left;
+    }
+
+    .menu-item small{
+      font-weight: 800;
+      color: var(--muted);
+      opacity:.9;
+    }
+
+    .menu-item:active{ transform: translateY(1px); }
+
+    .lang-box{
+      border:1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 6px 16px rgba(15,30,60,.08);
+    }
+
+    .lang-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width: 52px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background:#fff;
+      font-weight: 900;
+      letter-spacing:.4px;
+    }
+
+    .lang-actions{
+      display:flex;
+      gap:10px;
+    }
+    .lang-btn{
+      flex:1;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor:pointer;
+      font-weight: 900;
+      letter-spacing:.3px;
+      box-shadow: 0 6px 14px rgba(15,30,60,.08);
+    }
+    .lang-btn.active{
+      border-color: var(--gold);
+      outline: 2px solid rgba(214,163,0,.25);
+    }
+
+    /* Mobile */
+    @media (max-width: 768px){
+      :root{ --headerH: 72px; }
+      .grid{ grid-template-columns: 1fr; }
+      .title{ font-size: 16px; }
+      .decor{ width: 120px; }
+      .panel{ min-height: 340px; }
+      #textArea{ font-size: 16px; }
+      .icon-btn{ width:44px; height:44px; }
+    }
+  </style>
+</head>
+<body class="has-bg">
+  <!-- HEADER (fixed) -->
+  <header>
+    <div class="header-inner">
+      <!-- Left: Home icon -->
+      <button class="icon-btn" id="btnHome" aria-label="Home">
+        <img src="assets/home.svg" alt="Home" />
+      </button>
+
+      <!-- Center: title + gold line -->
+      <div class="title-wrap">
+        <h1 class="title" data-i18n="appTitle">Il villaggio neolitico</h1>
+        <div class="decor" aria-hidden="true"></div>
+      </div>
+
+      <!-- Right: bot + hamburger -->
+      <div class="header-right">
+        <button class="icon-btn" id="btnBot" aria-label="Chatbot">
+          <img src="assets/bot.svg" alt="Chatbot" />
+        </button>
+        <button class="icon-btn" id="btnMenu" aria-label="Menu">
+          <span class="hamburger">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Drawer overlay + menu -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu">
+    <div class="drawer-header">
+      <div class="drawer-title" data-i18n="menuTitle">Menu</div>
+      <button class="close-btn" id="btnClose" aria-label="Close">×</button>
+    </div>
+    <div class="drawer-body">
+      <!-- Menu items -->
+      <button class="menu-item" id="menuHome" type="button">
+        <span data-i18n="menuHome">Home</span>
+        <small>↩</small>
+      </button>
+      <button class="menu-item" id="menuChatbot" type="button">
+        <span data-i18n="menuChatbot">Chatbot</span>
+        <small>↗</small>
+      </button>
+      <button class="menu-item" id="menuMap" type="button">
+        <span data-i18n="menuMap">Mappa</span>
+        <small>🗺</small>
+      </button>
+      <button class="menu-item" id="menuVideo" type="button">
+        <span data-i18n="menuVideo">Video</span>
+        <small>▶</small>
+      </button>
+      <button class="menu-item" id="menuImages" type="button">
+        <span data-i18n="menuImages">Immagini (Galleria)</span>
+        <small>🖼</small>
+      </button>
+      <button class="menu-item" id="menu3d" type="button">
+        <span data-i18n="menu3d">3D</span>
+        <small>⬢</small>
+      </button>
+
+      <!-- Language selector -->
+      <div class="lang-box" role="group" aria-label="Language selector">
+        <div class="lang-row">
+          <div style="font-weight:900;" data-i18n="menuLanguage">Lingua</div>
+          <div class="badge" id="langBadge">IT</div>
+        </div>
+        <div class="lang-actions">
+          <button class="lang-btn" id="langIT" type="button">IT</button>
+          <button class="lang-btn" id="langEN" type="button">EN</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="container">
+      <div class="grid">
+        <!-- Riquadro 3: Dynamic content -->
+        <section class="panel" aria-label="Dynamic content">
+          <div class="panel-header">
+            <div class="label" data-i18n="panelDynamic">Contenuto</div>
+            <div class="lang-pill">
+              <span data-i18n="activeLanguage">Lingua</span>
+              <strong id="activeLang">IT</strong>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="contentArea" class="centered"></div>
+          </div>
+        </section>
+
+        <!-- Riquadro 4: Text loaded from TXT -->
+        <section class="panel" aria-label="Text content">
+          <div class="panel-header">
+            <div class="label" data-i18n="panelText">Testo</div>
+            <div class="label" id="txtName" style="font-weight:800;">villaggio.txt</div>
+          </div>
+          <div class="panel-body" style="padding:0;">
+            <div id="textArea"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /********************
+     * CONFIG (Constants)
+     ********************/
+    const LINK_CHATBOT = "{LINK_CHATBOT}"; // <-- set your real chatbot URL here
+
+    // Google Maps parameters (required): latitude, longitude, zoom
+    const MAP_CONFIG = {
+      lat: 41.4627,     // Example: Foggia area (adjust as needed)
+      lng: 15.5446,
+      zoom: 15
+    };
+
+    // YouTube video ID
+    const YT_VIDEO_ID = "jQPxf3NOF0w";
+
+    // 3D model embed URL (Sketchfab or similar)
+    // Replace with your real model URL
+    const MODEL_3D_URL = "https://sketchfab.com/models/7w7pQk1iM0oO8v2Vn8w7w7w7w7w7/embed";
+
+    // Assets
+    const ASSETS = {
+      homeImage: "assets/villaggio.png",
+      gallery: ["assets/1.jpeg", "assets/2.png", "assets/3.png"]
+    };
+
+    // TXT files
+    const TXT_FILES = {
+      IT: "txt/villaggio.txt",
+      EN: "txt/villaggio_en.txt"
+    };
+
+    /********************
+     * i18n (No UI text hardcoded in HTML)
+     ********************/
+    const translations = {
+      IT: {
+        docTitle: "Il villaggio neolitico",
+        appTitle: "Il villaggio neolitico",
+        menuTitle: "Menu",
+        menuHome: "Home",
+        menuChatbot: "Chatbot",
+        menuMap: "Mappa",
+        menuVideo: "Video",
+        menuImages: "Immagini (Galleria)",
+        menu3d: "3D",
+        menuLanguage: "Lingua",
+        panelDynamic: "Contenuto",
+        panelText: "Testo",
+        activeLanguage: "Lingua",
+        txtLoadError: "Impossibile caricare il testo. Controlla che i file .txt esistano e che il percorso sia corretto.",
+        mapLabel: "Mappa",
+        videoLabel: "Video",
+        galleryLabel: "Galleria immagini",
+        modelLabel: "Modello 3D",
+        openChatbotError: "Impossibile aprire il chatbot: link non valido.",
+        close: "Chiudi"
+      },
+      EN: {
+        docTitle: "The Neolithic Village",
+        appTitle: "The Neolithic Village",
+        menuTitle: "Menu",
+        menuHome: "Home",
+        menuChatbot: "Chatbot",
+        menuMap: "Map",
+        menuVideo: "Video",
+        menuImages: "Images (Gallery)",
+        menu3d: "3D",
+        menuLanguage: "Language",
+        panelDynamic: "Content",
+        panelText: "Text",
+        activeLanguage: "Lang",
+        txtLoadError: "Unable to load the text. Check that the .txt files exist and the path is correct.",
+        mapLabel: "Map",
+        videoLabel: "Video",
+        galleryLabel: "Image gallery",
+        modelLabel: "3D model",
+        openChatbotError: "Unable to open the chatbot: invalid link.",
+        close: "Close"
+      }
+    };
+
+    // Global language state
+    let currentLanguage = "IT";
+
+    /********************
+     * Helpers
+     ********************/
+    function $(id){ return document.getElementById(id); }
+
+    function safeOpen(url){
+      try{
+        if(!url || url.includes("{LINK_CHATBOT}")) throw new Error("Missing URL");
+        window.open(url, "_blank", "noopener,noreferrer");
+      }catch(e){
+        showToast(translations[currentLanguage].openChatbotError);
+      }
+    }
+
+    // Simple toast (no libs)
+    let toastTimer = null;
+    function showToast(msg){
+      let t = document.getElementById("toast");
+      if(!t){
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.position = "fixed";
+        t.style.left = "50%";
+        t.style.bottom = "18px";
+        t.style.transform = "translateX(-50%)";
+        t.style.background = "rgba(255,255,255,.98)";
+        t.style.border = "1px solid rgba(10,20,30,.16)";
+        t.style.borderRadius = "999px";
+        t.style.padding = "10px 14px";
+        t.style.fontWeight = "800";
+        t.style.color = "#121416";
+        t.style.boxShadow = "0 10px 30px rgba(15,30,60,.18)";
+        t.style.zIndex = "10000";
+        t.style.maxWidth = "92vw";
+        t.style.whiteSpace = "nowrap";
+        t.style.overflow = "hidden";
+        t.style.textOverflow = "ellipsis";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>{ t.style.opacity = "0"; }, 2200);
+    }
+
+    /********************
+     * Drawer controls
+     ********************/
+    function openDrawer(){
+      $("drawer").classList.add("open");
+      $("overlay").classList.add("show");
+      $("overlay").setAttribute("aria-hidden","false");
+    }
+    function closeDrawer(){
+      $("drawer").classList.remove("open");
+      $("overlay").classList.remove("show");
+      $("overlay").setAttribute("aria-hidden","true");
+    }
+    function toggleDrawer(){
+      const isOpen = $("drawer").classList.contains("open");
+      isOpen ? closeDrawer() : openDrawer();
+    }
+
+    /********************
+     * Content renderers (Riquadro 3)
+     ********************/
+    function setContent(node){
+      const area = $("contentArea");
+      area.classList.remove("centered");
+      area.innerHTML = "";
+      area.appendChild(node);
+    }
+
+    function renderHome(){
+      const img = document.createElement("img");
+      img.src = ASSETS.homeImage;
+      img.alt = translations[currentLanguage].appTitle;
+      img.className = "media-fit";
+      setContent(img);
+      loadTxt();
+    }
+
+    function renderMap(){
+      const wrap = document.createElement("div");
+      wrap.className = "ratio16x9";
+
+      // Build Google Maps embed URL from config
+      // Using the q=lat,lng approach and z=zoom
+      const {lat,lng,zoom} = MAP_CONFIG;
+      const src = `https://www.google.com/maps?q=${encodeURIComponent(lat + "," + lng)}&z=${encodeURIComponent(zoom)}&output=embed`;
+
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      iframe.allowFullscreen = true;
+      wrap.appendChild(iframe);
+      setContent(wrap);
+    }
+
+    function renderVideo(){
+      const wrap = document.createElement("div");
+      wrap.className = "ratio16x9";
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(YT_VIDEO_ID)}?rel=0`;
+      iframe.title = translations[currentLanguage].videoLabel;
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      wrap.appendChild(iframe);
+      setContent(wrap);
+    }
+
+    function renderGallery(){
+      const root = document.createElement("div");
+      root.className = "gallery";
+
+      const main = document.createElement("img");
+      main.className = "media-fit gallery-main";
+      main.src = ASSETS.gallery[0];
+      main.alt = translations[currentLanguage].galleryLabel;
+
+      const thumbs = document.createElement("div");
+      thumbs.className = "thumbs";
+
+      ASSETS.gallery.forEach((src, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "thumb" + (idx === 0 ? " selected" : "");
+        btn.setAttribute("aria-label", `Image ${idx+1}`);
+
+        const im = document.createElement("img");
+        im.src = src;
+        im.alt = `Thumbnail ${idx+1}`;
+        btn.appendChild(im);
+
+        btn.addEventListener("click", () => {
+          main.src = src;
+          // highlight selected
+          Array.from(thumbs.querySelectorAll(".thumb")).forEach(t => t.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+
+        thumbs.appendChild(btn);
+      });
+
+      root.appendChild(main);
+      root.appendChild(thumbs);
+      setContent(root);
+    }
+
+    function render3D(){
+      const wrap = document.createElement("div");
+      wrap.className = "ratio16x9";
+
+      const iframe = document.createElement("iframe");
+      iframe.src = MODEL_3D_URL;
+      iframe.title = translations[currentLanguage].modelLabel;
+      iframe.allow = "autoplay; fullscreen; xr-spatial-tracking";
+      iframe.allowFullscreen = true;
+      wrap.appendChild(iframe);
+      setContent(wrap);
+    }
+
+    /********************
+     * TXT loader (Riquadro 4)
+     ********************/
+    async function loadTxt(){
+      const file = TXT_FILES[currentLanguage] || TXT_FILES.IT;
+      $("txtName").textContent = file.split("/").pop();
+
+      try{
+        const res = await fetch(file, { cache: "no-store" });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        $("textArea").textContent = text;
+      }catch(err){
+        $("textArea").innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "error";
+        box.textContent = translations[currentLanguage].txtLoadError;
+        $("textArea").appendChild(box);
+      }
+    }
+
+    /********************
+     * i18n engine
+     ********************/
+    function applyTranslations(){
+      const dict = translations[currentLanguage];
+      // Update <title>
+      document.title = dict.docTitle;
+
+      // Update all data-i18n elements
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if(dict[key] != null) el.textContent = dict[key];
+      });
+
+      // Update language badges
+      $("langBadge").textContent = currentLanguage;
+      $("activeLang").textContent = currentLanguage;
+
+      // Toggle active language buttons
+      $("langIT").classList.toggle("active", currentLanguage === "IT");
+      $("langEN").classList.toggle("active", currentLanguage === "EN");
+
+      // Also update html lang attribute
+      document.documentElement.lang = (currentLanguage === "IT") ? "it" : "en";
+    }
+
+    function setLanguage(lang){
+      if(lang !== "IT" && lang !== "EN") lang = "IT";
+      currentLanguage = lang;
+      localStorage.setItem("villaggio_lang", currentLanguage);
+      applyTranslations();
+      // Reload txt in riquadro 4
+      loadTxt();
+    }
+
+    /********************
+     * Init + bindings
+     ********************/
+    function bindEvents(){
+      // Header buttons
+      $("btnMenu").addEventListener("click", toggleDrawer);
+      $("btnClose").addEventListener("click", closeDrawer);
+      $("overlay").addEventListener("click", closeDrawer);
+
+      $("btnHome").addEventListener("click", () => {
+        closeDrawer();
+        renderHome();
+      });
+
+      $("btnBot").addEventListener("click", () => {
+        closeDrawer();
+        safeOpen(LINK_CHATBOT);
+      });
+
+      // Menu actions
+      $("menuHome").addEventListener("click", () => { closeDrawer(); renderHome(); });
+      $("menuChatbot").addEventListener("click", () => { closeDrawer(); safeOpen(LINK_CHATBOT); });
+      $("menuMap").addEventListener("click", () => { closeDrawer(); renderMap(); });
+      $("menuVideo").addEventListener("click", () => { closeDrawer(); renderVideo(); });
+      $("menuImages").addEventListener("click", () => { closeDrawer(); renderGallery(); });
+      $("menu3d").addEventListener("click", () => { closeDrawer(); render3D(); });
+
+      // Language buttons
+      $("langIT").addEventListener("click", () => setLanguage("IT"));
+      $("langEN").addEventListener("click", () => setLanguage("EN"));
+
+      // Esc closes drawer
+      window.addEventListener("keydown", (e) => {
+        if(e.key === "Escape") closeDrawer();
+      });
+    }
+
+    function init(){
+      // Load saved language
+      const saved = localStorage.getItem("villaggio_lang");
+      currentLanguage = (saved === "EN" || saved === "IT") ? saved : "IT";
+      applyTranslations();
+      bindEvents();
+      // Default content
+      renderHome();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+
+  <!--
+    CARTELLE RICHIESTE
+
+    assets/
+      - sfondo.jpg
+      - home.svg
+      - bot.svg
+      - villaggio.png
+      - 1.jpeg
+      - 2.png
+      - 3.png
+
+    txt/
+      - villaggio.txt
+      - villaggio_en.txt
+  -->
+</body>
+</html>
